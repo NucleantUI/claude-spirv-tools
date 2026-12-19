@@ -3,7 +3,7 @@ import Testing
 import SpirvTools
 @testable import ShaderDebug
 
-/// A folder of PyShader files for one test, removed after it.
+/// A folder of PySpirv files for one test, removed after it.
 final class ShaderFolder {
     let url: URL
 
@@ -25,7 +25,7 @@ final class ShaderFolder {
 }
 
 let shade = """
-from pyshader import *
+from pyspirv import *
 from tint import warm
 
 
@@ -42,7 +42,7 @@ def main(uv: float2, time: float) -> float4:
 """
 
 let tint = """
-from pyshader import *
+from pyspirv import *
 
 
 def warm(t: float) -> float3:
@@ -112,7 +112,7 @@ struct DebugShaderTests {
 
     @Test("a compile error is reported at its file and line")
     func compileError() throws {
-        let folder = try ShaderFolder(["bad.py": "from pyshader import *\n\ndef main(uv: float2) -> float4:\n    return float4(nope, 1.0)\n"])
+        let folder = try ShaderFolder(["bad.py": "from pyspirv import *\n\ndef main(uv: float2) -> float4:\n    return float4(nope, 1.0)\n"])
         defer { folder.remove() }
         let error = try #require(throws: ShaderDebugError.self) { try DebugShader(contentsOf: folder.file("bad.py")) }
         #expect(error.message.contains("bad.py:4: error:"), "\(error)")
@@ -133,7 +133,7 @@ struct DebugShaderTests {
     @Test("a graphics shader has both stages and their varyings")
     func graphicsInterface() throws {
         let folder = try ShaderFolder(["quad.py": """
-        from pyshader import *
+        from pyspirv import *
 
 
         class Varyings:

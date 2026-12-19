@@ -9,7 +9,7 @@
     {
       "name": "spirv-tools",
       "version": "0.0.1",
-      "description": "SPIR-V and PyShader debugging with SPIRV-Tools in process, errors at their Python lines",
+      "description": "SPIR-V and PySpirv debugging with SPIRV-Tools in process, errors at their Python lines",
       "source": "./",
       "category": "development"
     }

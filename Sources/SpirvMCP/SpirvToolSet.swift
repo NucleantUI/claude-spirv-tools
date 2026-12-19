@@ -2,14 +2,14 @@ import Foundation
 import ShaderDebug
 import SpirvTools
 
-/// The tools the plugin's MCP server offers. Each takes a `file`: a PyShader
+/// The tools the plugin's MCP server offers. Each takes a `file`: a PySpirv
 /// `.py`, compiled with its Python lines in the module, or a `.spv`.
 public final class SpirvToolSet {
     public init() {}
 
     public static let instructions = """
-    SPIR-V tools for PyShader shaders and .spv modules, running SPIRV-Tools in process. \
-    Point `file` at a PyShader .py (compiled with its Python lines kept, so errors and \
+    SPIR-V tools for PySpirv shaders and .spv modules, running SPIRV-Tools in process. \
+    Point `file` at a PySpirv .py (compiled with its Python lines kept, so errors and \
     disassembly point at Python source) or at a .spv. Start with `check`; narrow \
     `disassemble` to one `function` instead of reading the whole module.
     """
@@ -25,9 +25,9 @@ public final class SpirvToolSet {
     // MARK: Arguments
 
     static let fileProperties: [String: JSONValue] = [
-        "file": ["type": "string", "description": "Path to a PyShader .py or a .spv module."],
+        "file": ["type": "string", "description": "Path to a PySpirv .py or a .spv module."],
         "target": ["type": "string", "enum": ["fragment", "compute", "graphics"],
-                   "description": "For a .py: what to compile for, as pyshaderc --target. Default fragment."],
+                   "description": "For a .py: what to compile for, as pyspirvc --target. Default fragment."],
         "content": ["type": "boolean", "description": "For a .py: the shader samples the view's content (layer())."],
         "arguments": ["type": "array", "items": ["type": "string"],
                       "description": "For a .py: ShaderArguments as name:kind (float, float2, float3, float4, floatArray … float4Array)."],
@@ -71,7 +71,7 @@ public final class SpirvToolSet {
     let check = MCPTool(
         name: "check",
         description: """
-        Compile a PyShader .py (or read a .spv) and validate it with spirv-val's validator. \
+        Compile a PySpirv .py (or read a .spv) and validate it with spirv-val's validator. \
         Reports a compile error or the first validation error at its Python file:line, \
         or a summary of the module: size, entry points, functions. Writes the module to `output` when given.
         """,
@@ -125,7 +125,7 @@ public final class SpirvToolSet {
         description: """
         The module's interface: entry points and execution modes, inputs and outputs by \
         location or builtin, descriptor sets and bindings, and push constant / buffer \
-        block members by offset, with types spelled as PyShader writes them.
+        block members by offset, with types spelled as PySpirv writes them.
         """,
         inputSchema: schema()
     ) { args in

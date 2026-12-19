@@ -1,10 +1,10 @@
 import Foundation
-import PyShader
+import PySpirv
 import SpirvCore
 import SpirvTools
 
 /// Something that went wrong getting a shader to look at: a file that is not
-/// there, a module that does not parse, a PyShader compile error.
+/// there, a module that does not parse, a PySpirv compile error.
 public struct ShaderDebugError: Error, Sendable, CustomStringConvertible {
     public let message: String
     public init(_ message: String) { self.message = message }
@@ -14,7 +14,7 @@ public struct ShaderDebugError: Error, Sendable, CustomStringConvertible {
 /// A Python line an instruction came from.
 public struct SourceLocation: Sendable, Equatable, CustomStringConvertible {
     /// The file as the module names it: the shader's own name, or an imported
-    /// module's path (`shapes/star.py`, `pyshader/stdlib/fragment/sdf.py`).
+    /// module's path (`shapes/star.py`, `pyspirv/stdlib/fragment/sdf.py`).
     public let file: String
     public let line: Int
     /// The line's text, when the file could be found.
@@ -26,8 +26,8 @@ public struct SourceLocation: Sendable, Equatable, CustomStringConvertible {
     }
 }
 
-/// How to compile a PyShader file: the target and its ShaderArguments, as
-/// `pyshaderc`'s options give them.
+/// How to compile a PySpirv file: the target and its ShaderArguments, as
+/// `pyspirvc`'s options give them.
 public struct CompileOptions: Sendable {
     /// `fragment`, `compute` or `graphics`.
     public var target: String
@@ -70,7 +70,7 @@ public struct CompileOptions: Sendable {
 }
 
 /// A SPIR-V module as a debugger looks at it: its instructions, the Python
-/// line each came from (PyShader's `OpLine`s), and its functions by name.
+/// line each came from (PySpirv's `OpLine`s), and its functions by name.
 public final class DebugShader {
     /// The module, magic first.
     public let words: [UInt32]
@@ -138,15 +138,15 @@ public final class DebugShader {
         try self.init(words: reader.words, file: url, sourceRoots: [url.deletingLastPathComponent()])
     }
 
-    /// Compiles a PyShader file, with its lines in the module.
+    /// Compiles a PySpirv file, with its lines in the module.
     public convenience init(python url: URL, options: CompileOptions = .init()) throws {
         let target = try options.shaderTarget()
         var roots = [url.deletingLastPathComponent()]
         if let sitePackages = options.sitePackages ?? Self.nearestSitePackages(above: url) { roots.append(sitePackages) }
         let shader: CompiledShader
         do {
-            shader = try PyShader.compile(contentsOf: url, target: target, modules: options.sitePackages)
-        } catch let error as PyShaderError {
+            shader = try PySpirv.compile(contentsOf: url, target: target, modules: options.sitePackages)
+        } catch let error as PySpirvError {
             throw ShaderDebugError(Self.describe(error, in: url, roots: roots))
         } catch {
             throw ShaderDebugError("\(url.path): \(error)")
@@ -286,7 +286,7 @@ public final class DebugShader {
 
     /// `file:line: error: message` and the line, the file an imported module's
     /// found in `roots` (the shader's folder, then site-packages).
-    static func describe(_ error: PyShaderError, in url: URL, roots: [URL]) -> String {
+    static func describe(_ error: PySpirvError, in url: URL, roots: [URL]) -> String {
         guard let line = error.line else { return "\(url.path): error: \(error.message)" }
         let file = error.file.map { name in
             roots.map { $0.appendingPathComponent(name).path }.first { FileManager.default.fileExists(atPath: $0) } ?? name

@@ -101,7 +101,7 @@ extension DebugShader {
     }
 }
 
-/// Spells SPIR-V types the way PyShader writes them: `float4`, `float4x4`,
+/// Spells SPIR-V types the way PySpirv writes them: `float4`, `float4x4`,
 /// `float[8]`, a struct by its name.
 struct TypeNamer {
     private var types: [UInt32: SpirvModuleReader.Instruction] = [:]

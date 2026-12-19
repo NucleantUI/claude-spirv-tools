@@ -1,17 +1,17 @@
 # claude-spirv-tools
 
-A Claude Code plugin for working with SPIR-V and PyShader. Its tools run
+A Claude Code plugin for working with SPIR-V and PySpirv. Its tools run
 [SPIRV-Tools](https://github.com/KhronosGroup/SPIRV-Tools) in process, and they
-read PyShader's `OpLine`s, so errors and disassembly point at Python source.
+read PySpirv's `OpLine`s, so errors and disassembly point at Python source.
 
 The plugin has three parts:
 
 - **The MCP server** `spirv` (`bin/spirv-mcp`), with the tools below.
-- **A PostToolUse hook.** After every Edit or Write to a PyShader shader, it
+- **A PostToolUse hook.** After every Edit or Write to a PySpirv shader, it
   compiles the shader and validates the SPIR-V. Errors go back to Claude at
   their Python lines.
 - **The skill** `spirv-debugging`, which covers when to use the tools and how to
-  read PyShader's SPIR-V.
+  read PySpirv's SPIR-V.
 
 The server stops itself at 2 GB of memory. The hook stops at 1 GB or 20
 seconds, and when it does, it lets the edit through.
@@ -41,7 +41,7 @@ prints the build command and exits, and the hook does nothing.
 ## Tools
 
 The MCP server (`spirv-mcp`) offers these tools. Each one takes a `file`: either
-a PyShader `.py`, compiled with its Python lines kept, or a `.spv`.
+a PySpirv `.py`, compiled with its Python lines kept, or a `.spv`.
 
 | Tool | What it does |
 |---|---|
@@ -53,13 +53,13 @@ a PyShader `.py`, compiled with its Python lines kept, or a `.spv`.
 | `assemble` | Assembles SPIR-V text, for instance hand-edited disassembly, and validates it. |
 
 For a `.py`, a tool can also take `target` (`fragment`, `compute` or `graphics`),
-`content`, `arguments` (`name:kind`) and `site_packages`, as `pyshaderc` does.
+`content`, `arguments` (`name:kind`) and `site_packages`, as `pyspirvc` does.
 Any tool can take `target_env`, which defaults to `vulkan1.0`.
 
 `spirv-check <file> [--target …] [--arg …]` compiles and validates from the command
 line. With `--hook`, it reads a Claude Code PostToolUse hook's JSON on stdin and
-checks the PyShader file that was edited. It finds the shader's target and
-arguments in the nearest `pyshader.toml` that lists the shader.
+checks the PySpirv file that was edited. It finds the shader's target and
+arguments in the nearest `pyspirv.toml` that lists the shader.
 
 ## Building
 
@@ -68,14 +68,14 @@ swift build -c release   # bin/spirv-mcp and bin/spirv-check run the release bui
 ```
 
 SPIRV-Tools comes from the [SpirvTools](https://github.com/NucleantUI/SpirvTools)
-package, which PyShader's `pyshaderc --optimize` uses too. It is prebuilt for
+package, which PySpirv's `pyspirvc --optimize` uses too. It is prebuilt for
 macOS (arm64 + x86_64), and SwiftPM downloads it with the package.
 
 ## Packages
 
 | Target | What it is |
 |---|---|
-| `ShaderDebug` | A module as a debugger sees it: compiled from PyShader or read from a `.spv`, its instructions tied to Python lines, its functions and interface. |
+| `ShaderDebug` | A module as a debugger sees it: compiled from PySpirv or read from a `.spv`, its instructions tied to Python lines, its functions and interface. |
 | `SpirvMCP` | The MCP protocol (stdio JSON-RPC) and the tools above. |
 | `spirv-mcp`, `spirv-check` | The executables. |
 
