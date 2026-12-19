@@ -2,12 +2,12 @@ import Foundation
 import Testing
 @testable import ShaderDebug
 
-@Suite("pyshader.toml")
-struct PyShaderTomlTests {
+@Suite("pyspirv.toml")
+struct PySpirvTomlTests {
     @Test("sections, comments, arrays over several lines, # inside strings")
     func parse() {
-        // PyShader's own ConfigTests input.
-        let toml = PyShaderToml(parsing: """
+        // PySpirv's own ConfigTests input.
+        let toml = PySpirvToml(parsing: """
             # shaders of this package
             site-packages = ".venv/lib/python3.13/site-packages"
 
@@ -31,25 +31,25 @@ struct PyShaderTomlTests {
         ])
     }
 
-    @Test("a shader's options come from the nearest pyshader.toml that lists it")
+    @Test("a shader's options come from the nearest pyspirv.toml that lists it")
     func lookup() throws {
         let folder = try ShaderFolder([
-            "pyshader.toml": "site-packages = \".venv/lib/python3.13/site-packages\"\n\n[ripple]\nsource = \"Sources/Pack/ripple.py\"\ntarget = \"graphics\"\narguments = [\"touches:floatArray\"]\n",
+            "pyspirv.toml": "site-packages = \".venv/lib/python3.13/site-packages\"\n\n[ripple]\nsource = \"Sources/Pack/ripple.py\"\ntarget = \"graphics\"\narguments = [\"touches:floatArray\"]\n",
             "Sources/Pack/ripple.py": "",
             "Sources/Pack/other.py": "",
         ])
         defer { folder.remove() }
-        let options = try #require(PyShaderToml.options(for: folder.file("Sources/Pack/ripple.py")))
+        let options = try #require(PySpirvToml.options(for: folder.file("Sources/Pack/ripple.py")))
         #expect(options.target == "graphics")
         #expect(options.arguments == ["touches:floatArray"])
         #expect(options.sitePackages?.standardizedFileURL.path == folder.file(".venv/lib/python3.13/site-packages").standardizedFileURL.path)
-        #expect(PyShaderToml.options(for: folder.file("Sources/Pack/other.py")) == nil, "not listed")
+        #expect(PySpirvToml.options(for: folder.file("Sources/Pack/other.py")) == nil, "not listed")
     }
 
-    @Test("no pyshader.toml anywhere above: nil, and the search ends at the root")
+    @Test("no pyspirv.toml anywhere above: nil, and the search ends at the root")
     func none() throws {
         let folder = try ShaderFolder(["a/b/shader.py": ""])
         defer { folder.remove() }
-        #expect(PyShaderToml.options(for: folder.file("a/b/shader.py")) == nil)
+        #expect(PySpirvToml.options(for: folder.file("a/b/shader.py")) == nil)
     }
 }

@@ -1,5 +1,5 @@
 //
-//  spirv-check: compile a PyShader .py (or read a .spv) and validate it,
+//  spirv-check: compile a PySpirv .py (or read a .spv) and validate it,
 //  errors at their Python file:line.
 //
 //  usage: spirv-check <file> [--target fragment|compute|graphics] [--content]
@@ -7,9 +7,9 @@
 //         spirv-check --hook
 //
 //  --hook is the plugin's PostToolUse hook: it reads the hook's JSON from
-//  stdin, and when the edited file is a PyShader shader, checks it and exits 2
+//  stdin, and when the edited file is a PySpirv shader, checks it and exits 2
 //  with the error on stderr (which Claude Code hands back to Claude), else 0.
-//  A shader's target and arguments come from the nearest pyshader.toml that
+//  A shader's target and arguments come from the nearest pyspirv.toml that
 //  lists it; without one, `def vertex` + `def fragment` is a graphics shader
 //  and anything else with `def main` is tried as fragment, then compute.
 //
@@ -69,8 +69,8 @@ func runHook() -> Never {
         options = [CompileOptions()]
     } else {
         guard let source = try? String(contentsOf: url, encoding: .utf8),
-              source.contains("from pyshader") || source.contains("import pyshader") else { exit(0) }
-        if let configured = PyShaderToml.options(for: url) {
+              source.contains("from pyspirv") || source.contains("import pyspirv") else { exit(0) }
+        if let configured = PySpirvToml.options(for: url) {
             options = [configured]
         } else if source.contains("def vertex("), source.contains("def fragment(") {
             options = [CompileOptions(target: "graphics")]
@@ -83,7 +83,7 @@ func runHook() -> Never {
     }
     let (report, passed) = check(url, options: options, environment: .vulkan1_0)
     if passed { exit(0) }
-    fail("PyShader check of \(path) failed:\n\(report)", code: 2)
+    fail("PySpirv check of \(path) failed:\n\(report)", code: 2)
 }
 
 // MARK: Command line

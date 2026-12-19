@@ -93,7 +93,7 @@ struct MCPServerTests {
         #expect(missing.isError)
         #expect(missing.text.contains("no such file"))
 
-        let folder = try ShaderFolder(["bad.py": "from pyshader import *\n\ndef main(uv: float2) -> float4:\n    return nope\n"])
+        let folder = try ShaderFolder(["bad.py": "from pyspirv import *\n\ndef main(uv: float2) -> float4:\n    return nope\n"])
         defer { folder.remove() }
         let bad = try call("check", ["file": .string(folder.file("bad.py").path)])
         #expect(bad.isError)

@@ -1,10 +1,10 @@
 import Foundation
 
-/// The parts of a package's `pyshader.toml` that say how to compile one of
+/// The parts of a package's `pyspirv.toml` that say how to compile one of
 /// its shaders: each section's `source`, `target`, `content` and
 /// `arguments`, and the file's `site-packages`. Paths are relative to the
-/// file. (PyShader's own reader is internal to it.)
-public struct PyShaderToml: Sendable {
+/// file. (PySpirv's own reader is internal to it.)
+public struct PySpirvToml: Sendable {
     public struct Section: Sendable, Equatable {
         public let name: String
         public let source: String
@@ -50,15 +50,15 @@ public struct PyShaderToml: Sendable {
         }
     }
 
-    /// The compile options the nearest `pyshader.toml` above `file` gives it,
+    /// The compile options the nearest `pyspirv.toml` above `file` gives it,
     /// when one lists it as a `source`.
     public static func options(for file: URL) -> CompileOptions? {
         let target = file.standardizedFileURL.path
         var dir = file.deletingLastPathComponent().standardizedFileURL
         while true {
-            let url = dir.appendingPathComponent("pyshader.toml")
+            let url = dir.appendingPathComponent("pyspirv.toml")
             if let text = try? String(contentsOf: url, encoding: .utf8) {
-                let toml = PyShaderToml(parsing: text)
+                let toml = PySpirvToml(parsing: text)
                 if let section = toml.sections.first(where: { dir.appendingPathComponent($0.source).standardizedFileURL.path == target }) {
                     return CompileOptions(target: section.target, content: section.content, arguments: section.arguments,
                                           sitePackages: toml.sitePackages.map { dir.appendingPathComponent($0) })

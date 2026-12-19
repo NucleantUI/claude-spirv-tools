@@ -24,19 +24,19 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/NucleantUI/PyShader.git", .upToNextMinor(from: "0.0.2")),
+        .package(url: "https://github.com/NucleantUI/PySpirv.git", .upToNextMinor(from: "0.0.1")),
         .package(url: "https://github.com/NucleantUI/SpirvCore.git", .upToNextMinor(from: "0.0.1")),
         // SPIRV-Tools in Swift: validate, disassemble, assemble, optimize.
         .package(url: "https://github.com/NucleantUI/SpirvTools.git", .upToNextMinor(from: "0.0.1")),
     ],
     targets: [
-        // A shader as a debugger sees it: compiled from PyShader or read from
+        // A shader as a debugger sees it: compiled from PySpirv or read from
         // a .spv, its instructions tied back to the Python lines.
         .target(
             name: "ShaderDebug",
             dependencies: [
                 .product(name: "SpirvTools", package: "SpirvTools"),
-                .product(name: "PyShader", package: "PyShader"),
+                .product(name: "PySpirv", package: "PySpirv"),
                 .product(name: "SpirvCore", package: "SpirvCore"),
             ]
         ),
